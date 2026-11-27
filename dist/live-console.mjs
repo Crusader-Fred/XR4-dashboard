@@ -23,8 +23,10 @@ export function bestMarks(sources){
 
 export function markClass(value,personalBest,overallBest){
  if(!Number.isFinite(value)||value<=0)return '';
- if(value<=overallBest)return 'is-overall';
- if(value<=personalBest)return 'is-personal';
+ // Compare at the displayed precision (ms) so equal-looking times get equal colours.
+ const v=Math.round(value);
+ if(v<=Math.round(overallBest))return 'is-overall';
+ if(v<=Math.round(personalBest))return 'is-personal';
  return '';
 }
 
