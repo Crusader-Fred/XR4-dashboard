@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {LaunchMeasurement} from '../dist/launch-measurement.mjs';
+const s=(timestamp,speedKph,extra={})=>({timestamp,speedKph,latitude:2,longitude:101,validPosition:true,horizontalAccuracy:1,...extra});
+test('timestamps interpolate movement and target crossings independently of UI cadence',()=>{const t=new LaunchMeasurement({target:10});assert(t.arm(s(1000,0)));t.go(1100);t.ingest(s(1200,1));t.ingest(s(1400,3));const result=t.ingest(s(1800,11));assert.equal(result.status,'Complete');assert.equal(result.reaction,150);assert.equal(result.acceleration,500);assert(result.peak>0);});
+test('detects false start even when delayed packet arrives after lights go out',()=>{const t=new LaunchMeasurement();t.arm(s(1000,0));t.go(1500);assert.equal(t.ingest(s(1200,3)).status,'False start');});
+test('rejects moving, missing speed, poor accuracy and GPS gaps',()=>{const t=new LaunchMeasurement();assert(!t.arm(s(1000,20)));assert(!t.arm(s(1000,null)));assert(!t.arm(s(1000,0,{horizontalAccuracy:50})));assert(t.arm(s(1000,0)));t.go(1100);assert.equal(t.ingest(s(3501,3)).status,'GPS data gap');});
+test('handles both thresholds in one sample',()=>{const t=new LaunchMeasurement({target:5});t.arm(s(1000,0));t.go(1001);const r=t.ingest(s(1200,10));assert.equal(r.reaction,29);assert.equal(r.acceleration,70);});

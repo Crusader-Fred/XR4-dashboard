@@ -1,0 +1,35 @@
+import{xy,point}from'./engine.mjs';
+export class MapView{
+ constructor(id,onClick=()=>{},onGateChange=()=>{}){
+  this.map=L.map(id,{zoomControl:false}).setView([2.7609,101.7378],15);L.control.zoom({position:'topright'}).addTo(this.map);
+  this.road=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}).addTo(this.map);
+  this.satellite=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri, Maxar, Earthstar Geographics; track data © OpenStreetMap contributors'});
+  this.trackLayer=L.layerGroup().addTo(this.map);this.gateLayer=L.layerGroup().addTo(this.map);this.positionLayer=L.layerGroup().addTo(this.map);this.traceLayer=L.layerGroup().addTo(this.map);this.draftLayer=L.layerGroup().addTo(this.map);this.onGateChange=onGateChange;
+  this.map.on('click',e=>onClick({latitude:e.latlng.lat,longitude:e.latlng.lng}));this.map.on('dragstart',()=>this.follow=false);this.follow=false;this.editable=true;
+ }
+ setSatellite(on){if(on){this.map.removeLayer(this.road);this.satellite.addTo(this.map);}else{this.map.removeLayer(this.satellite);this.road.addTo(this.map);}}
+ showTrack(t,fit=true){this.track=t;this.trackLayer.clearLayers();this.traceLayer.clearLayers();if(t.geometry?.length>1){this.trackLine=L.polyline(t.paths?.length?t.paths:t.geometry,{color:'#426d9e',weight:5,opacity:.85,lineJoin:'round'}).addTo(this.trackLayer);}else{this.trackLine=null;L.circleMarker([t.latitude,t.longitude],{radius:8,color:'#fff',weight:3,fillColor:'#446c9e',fillOpacity:1}).addTo(this.trackLayer);}this.drawGates();if(fit)this.fit();}
+ fit(){if(this.trackLine){const width=this.map.getSize().x;this.map.fitBounds(this.trackLine.getBounds(),{paddingTopLeft:[35,60],paddingBottomRight:[35,55],maxZoom:17});}else if(this.track)this.map.setView([this.track.latitude,this.track.longitude],15);}
+ drawGates(){this.gateLayer.clearLayers();if(!this.track||this.showGates===false)return;const gates=[['Start / finish',this.track.start,'start'],['Finish',this.track.finish,'finish'],...(this.track.sectors??[]).map((g,i)=>[`Sector ${i+1}`,g,`sector-${i}`])];for(const[label,g,key]of gates){if(!g||key===this.hiddenGateKey)continue;const a=[g.a.latitude,g.a.longitude],b=[g.b.latitude,g.b.longitude],colour=key.startsWith('sector')?'#7f80ad':'#d49b24';L.polyline([a,b],{color:'#fff',weight:8,opacity:.95}).addTo(this.gateLayer);L.polyline([a,b],{color:colour,weight:4}).addTo(this.gateLayer);
+   for(const end of['a','b']){const p=g[end],m=L.marker([p.latitude,p.longitude],{draggable:this.editable,icon:L.divIcon({className:'',html:'<div class="gate-end"></div>',iconSize:[12,12],iconAnchor:[6,6]})}).addTo(this.gateLayer);m.on('dragend',()=>{g[end]={latitude:m.getLatLng().lat,longitude:m.getLatLng().lng};this.drawGates();this.onGateChange(key);});}
+   const mid={latitude:(g.a.latitude+g.b.latitude)/2,longitude:(g.a.longitude+g.b.longitude)/2},v=xy(g.b,g.a),len=Math.hypot(v.x,v.y),normal={x:-v.y/len*(g.direction??1),y:v.x/len*(g.direction??1)},p0=point(-normal.x*14,-normal.y*14,mid),p1=point(normal.x*14,normal.y*14,mid);L.polyline([[p0.latitude,p0.longitude],[p1.latitude,p1.longitude]],{color:colour,weight:3}).addTo(this.gateLayer);const angle=Math.atan2(normal.x,normal.y)*180/Math.PI;L.marker([p1.latitude,p1.longitude],{interactive:false,icon:L.divIcon({className:'',html:`<svg width="18" height="18" viewBox="0 0 18 18" style="transform:rotate(${angle}deg)"><path d="M9 1 16 16 9 12 2 16Z" fill="${colour}" stroke="white" stroke-width="1"/></svg>`,iconSize:[18,18],iconAnchor:[9,9]})}).addTo(this.gateLayer);L.marker(a,{interactive:false,icon:L.divIcon({className:'',html:`<span class="gate-label">${label}</span>`,iconSize:[80,20],iconAnchor:[10,27]})}).addTo(this.gateLayer);
+  }}
+ previewGate(g,onMove,placed=true){
+  const a=[g.a.latitude,g.a.longitude],b=[g.b.latitude,g.b.longitude],mid={latitude:(g.a.latitude+g.b.latitude)/2,longitude:(g.a.longitude+g.b.longitude)/2},v=xy(g.b,g.a),len=Math.hypot(v.x,v.y),nx=-v.y/len*g.direction,ny=v.x/len*g.direction,from=point(-nx*12,-ny*12,mid),to=point(nx*18,ny*18,mid),angle=Math.atan2(nx,ny)*180/Math.PI;
+  if(!this.draftLine){
+   this.draftUnder=L.polyline([a,b],{color:'#102337',weight:11,opacity:.8}).addTo(this.draftLayer);
+   this.draftLine=L.polyline([a,b],{color:'#fff',weight:6}).addTo(this.draftLayer);
+   this.draftArrow=L.polyline([[from.latitude,from.longitude],[to.latitude,to.longitude]],{color:'#169de2',weight:5}).addTo(this.draftLayer);
+   this.draftTip=L.marker([to.latitude,to.longitude],{interactive:false,icon:L.divIcon({className:'',html:'',iconSize:[26,26],iconAnchor:[13,13]})}).addTo(this.draftLayer);
+   this.draftCenter=L.marker([mid.latitude,mid.longitude],{draggable:true,title:'Drag timing line centre',icon:L.divIcon({className:'gate-centre-target',html:'<span aria-hidden="true">+</span>',iconSize:[44,44],iconAnchor:[22,22]})}).addTo(this.draftLayer);
+   this.draftCenter.on('drag',e=>onMove({latitude:e.target.getLatLng().lat,longitude:e.target.getLatLng().lng}));
+  }
+  this.draftUnder.setLatLngs([a,b]);this.draftLine.setLatLngs([a,b]);this.draftLine.setStyle({dashArray:placed?null:'7 6'});this.draftArrow.setLatLngs([[from.latitude,from.longitude],[to.latitude,to.longitude]]);
+  this.draftTip.setLatLng([to.latitude,to.longitude]);this.draftTip.setIcon(L.divIcon({className:'',html:`<svg width="26" height="26" viewBox="0 0 26 26" style="transform:rotate(${angle}deg)"><path d="M13 1 24 24 13 18 2 24Z" fill="#169de2" stroke="white" stroke-width="2"/></svg>`,iconSize:[26,26],iconAnchor:[13,13]}));
+  this.draftCenter.setLatLng([mid.latitude,mid.longitude]);
+ }
+ endPreview(){this.draftLayer.clearLayers();this.draftLine=null;this.draftUnder=null;this.draftArrow=null;this.draftTip=null;this.draftCenter=null;this.hiddenGateKey=null;this.editable=true;this.drawGates();}
+ position(s){if(!s){this.positionLayer.clearLayers();this.marker=null;return;}const p=[s.latitude,s.longitude];if(!this.marker)this.marker=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="gps-dot"></div>',iconSize:[18,18],iconAnchor:[9,9]})}).addTo(this.positionLayer);else this.marker.setLatLng(p);if(this.follow)this.map.panTo(p,{animate:false});}
+ route(samples,colour='#3d79c5',fit=false){const segments=[];let current=[],prev=null;for(const s of samples){if(!s.validPosition||s.timingValid===false||!Number.isFinite(s.latitude)||!Number.isFinite(s.longitude)){if(current.length>1)segments.push(current);current=[];prev=null;continue;}if(prev&&(s.timestamp-prev.timestamp>2000||s.timeDiscontinuity)){if(current.length>1)segments.push(current);current=[];}current.push([s.latitude,s.longitude]);prev=s;}if(current.length>1)segments.push(current);this.traceLayer.clearLayers();for(const a of segments)L.polyline(a,{color:colour,weight:4,opacity:.9}).addTo(this.traceLayer);if(fit&&segments.length)this.map.fitBounds(L.latLngBounds(segments.flat()),{padding:[25,25],maxZoom:17});}
+ resize(){this.map.invalidateSize();}
+}

@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {lookupSample,requestDeviceLocation,nearbyTracks} from '../dist/nearby.mjs';
+const sample={latitude:2.76,longitude:101.74,validPosition:true,horizontalAccuracy:100};
+test('lookup accepts fresh coarse GPS without applying lap accuracy limit',()=>{assert.equal(lookupSample(sample,100).accuracy,100);assert.equal(lookupSample(sample,4000),null);assert.equal(lookupSample({...sample,validPosition:false},0),null);});
+test('device location returns a bounded coarse lookup request',async()=>{let options;const p=await requestDeviceLocation({geolocation:{getCurrentPosition(ok,fail,opts){options=opts;ok({coords:{latitude:2,longitude:100,accuracy:150}});}}});assert.equal(p.accuracy,150);assert.equal(options.enableHighAccuracy,false);assert.equal(options.timeout,12000);});
+test('permission denial has actionable persistent feedback text',async()=>{await assert.rejects(requestDeviceLocation({geolocation:{getCurrentPosition(ok,fail){fail({code:1});}}}),e=>e.code==='denied'&&e.message.includes('Allow location'));});
+test('unavailable device location distinguishes provider failure',async()=>{await assert.rejects(requestDeviceLocation({geolocation:{getCurrentPosition(ok,fail){fail({code:2});}}}),e=>e.code==='unavailable'&&e.message.includes('could not determine'));});
+test('watchdog releases requests when a permission prompt never responds',async()=>{await assert.rejects(requestDeviceLocation({timeoutMs:5,geolocation:{getCurrentPosition(){}}}),e=>e.code==='timeout');});
+test('cancelled request ignores late location callbacks',async()=>{const c=new AbortController();let callback;const promise=requestDeviceLocation({signal:c.signal,geolocation:{getCurrentPosition(ok){callback=ok;}}});c.abort();await assert.rejects(promise,e=>e.code==='cancelled');callback({coords:{latitude:2,longitude:100,accuracy:1}});});
+test('nearby matches are distance sorted, radius bounded and do not mutate catalogue',()=>{const tracks=[{name:'Far',latitude:4,longitude:101.74},{name:'Close',latitude:2.761,longitude:101.74},{name:'Near',latitude:2.77,longitude:101.74}];const matches=nearbyTracks(tracks,sample);assert.deepEqual(matches.map(t=>t.name),['Close','Near']);assert.equal(tracks[1].distanceAway,undefined);});
