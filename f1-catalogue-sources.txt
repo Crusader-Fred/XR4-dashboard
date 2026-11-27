@@ -1,0 +1,25 @@
+XR4 F1 catalogue — source and coverage notes
+
+{
+  "generatedAt": "2026-11-25",
+  "count": 83,
+  "documentedDiagrams": 78,
+  "gpsOutlines": 32,
+  "timingPresets": 7,
+  "sourceCommit": "9dbbb9f67dc5fa3d499061efb56d24aa4f1e261d",
+  "coverage": "All 78 F1DB raced/scheduled World Championship venues plus five source-evidenced calendar-only venues. Cancelled/provisional historical coverage is not exhaustive.",
+  "calendar2026": "Union of originally announced and revised 2026 venues; includes cancelled/replaced venues.",
+  "sources": [
+    "https://github.com/f1db/f1db",
+    "https://github.com/bacinger/f1-circuits",
+    "https://www.openstreetmap.org/copyright"
+  ]
+}
+
+F1DB diagrams and race/layout metadata: CC BY 4.0, F1DB contributors. Sanitized SVG assets; viewBox added where missing. Source references are stored per track.
+Geographic outlines: MIT, Copyright Tomislav Bacinger (see catalogue-LICENSE.txt). Geometry compared with the most recent F1DB layout diagram; not surveyed or endorsed by FIA/F1.
+Timing marker coordinates: OpenStreetMap contributors, ODbL. Derived timing gates align selected mapped start/finish nodes to the geographic centreline. Exact width and GPS accuracy are not certified.
+F1 calendar membership is separate from geometry and timing readiness. A diagram does not provide GPS coordinates.
+User timing edits stay in the current browser; originals can be restored. No saved sessions or other devices are changed.
+
+Calendar-only records include source-evidenced provisional entries; some lack a confirmed intended layout or circuit coordinates. Fuengirola is a town-area locator only. The appendix is not exhaustive for every provisional/reserve calendar in history.

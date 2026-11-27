@@ -1,0 +1,68 @@
+XR4 PUBLIC TRACK DIRECTORY — DATA SOURCES AND REUSE
+
+Track geometry © OpenStreetMap contributors, licensed under the Open Database
+License (ODbL) 1.0. Geometry additionally obtained through OpenTrackData is
+© OpenTrackData, derived from © OpenStreetMap contributors (ODbL 1.0).
+
+OpenStreetMap copyright and attribution requirements:
+https://www.openstreetmap.org/copyright
+Full ODbL 1.0 legal text:
+https://opendatacommons.org/licenses/odbl/1-0/
+
+The derived OSM geometry directory is supplied under ODbL 1.0. Attribution must
+remain visible and accessible in the website, for example:
+“Track geometry © OpenStreetMap contributors / OpenTrackData (ODbL).”
+Link the OSM credit to https://www.openstreetmap.org/copyright and provide a
+download of the derived directory with these notices. The raw extracts and
+build_world_catalogue.py document how this directory was produced. ODbL governs
+the database; it does not automatically license unrelated website source code.
+
+OpenTrackData v0.1.0 (67-circuit source catalogue):
+https://github.com/chendo/opentrackdata/releases/tag/v0.1.0
+https://github.com/chendo/opentrackdata/blob/main/ATTRIBUTION.md
+The source release's LICENSE-DATA and ATTRIBUTION.md are preserved in the
+website source checkout under data-tools/opentrackdata/. This derived export uses 2D centerline coordinates only,
+excluding elevation, imagery, width measurements, sectors and start/finish
+annotations. Disconnected source ways are not joined into invented lap routes.
+
+OSM regional extracts were retrieved from the public Dresel Overpass mirror:
+https://ovp.dresel.systems/
+https://wiki.openstreetmap.org/wiki/Overpass_API
+Each regional extract includes its OSM snapshot timestamp. Complete European
+ways were recovered from an interrupted JSON download, then the remaining source
+IDs were requested separately; the continuation has the same OSM snapshot.
+
+Wikidata venue names, coordinates and website links are CC0/public domain:
+https://www.wikidata.org/wiki/Wikidata:Licensing
+The reproducible SPARQL query is wikidata-circuits.rq; the full successful response
+is wikidata-circuits.csv. Incomplete earlier JSON responses are not data sources.
+
+Natural Earth 1:50m country boundaries are public domain:
+https://www.naturalearthdata.com/about/terms-of-use/
+https://github.com/nvkelso/natural-earth-vector
+They are used only to classify venue points by country. Generalization may leave
+small islands/coastal points unknown; disputed areas follow Natural Earth.
+
+No AiM, Racelogic, Evans GP, private telemetry or proprietary circuit dataset is
+included. AiM's .zwd archive has not been established as openly redistributable.
+
+LIMITATIONS
+This is a broad public mapped-raceway directory, not a list of every circuit on
+Earth and not an official track-layout or safety database. Connected OSM networks
+can include alternatives or individual sections. Unconnected layouts may remain
+separate entries. Some Wikidata location-only entries are closed, historical or
+proposed venues. Names, operational status and layouts require verification.
+All start/finish gates are null and all sector arrays are empty. Select or import
+and verify timing gates before using any venue for lap timing. An OSM map shape
+does not itself establish the start line or driving direction.
+
+
+PUBLISHED CIRCUIT LAYOUT CORRECTIONS
+Continuous closed circuit centerlines from bacinger/f1-circuits.
+https://github.com/bacinger/f1-circuits
+MIT licence: circuit-layouts-LICENSE.txt (copyright and full notice retained).
+The added circuit-layouts.json file contains source URLs and geometric checks.
+These community-published centerlines are not certified surveyed racing lines.
+Monaco shape checked against FIA circuit map and official 3.337 km distance:
+https://www.fia.com/system/files/decision-document/2025_monaco_grand_prix_-_race_directors_event_notes_-_circuit_map_pit_lane_map_ers_battery_containment_area_red_zones.pdf
+No FIA map image or artwork is redistributed. Timing gates remain user-defined.
